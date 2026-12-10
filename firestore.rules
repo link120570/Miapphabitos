@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Retos personales: solo los ve y edita su dueño
+    match /users/{uid}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Retos con amigos (el id del documento es el código de invitación)
+    match /grupos/{gid} {
+      function signedIn() { return request.auth != null; }
+      function isOwner() { return signedIn() && resource.data.owner == request.auth.uid; }
+
+      // Cualquiera con sesión y el código puede ver el reto para unirse
+      allow get: if signedIn();
+      // Listar: solo los retos donde eres participante
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid];
+      // El creador edita las reglas; los demás solo pueden entrar o salir ellos mismos
+      allow update: if isOwner() && request.resource.data.owner == resource.data.owner
+        || signedIn()
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+           && request.resource.data.members.toSet().difference(resource.data.members.toSet())
+                .union(resource.data.members.toSet().difference(request.resource.data.members.toSet()))
+                .hasOnly([request.auth.uid]);
+      allow delete: if isOwner();
+
+      // Marcas de cada participante: todos los del reto las ven, cada quien escribe solo las suyas
+      match /marcas/{uid} {
+        function grupo() { return get(/databases/$(database)/documents/grupos/$(gid)).data; }
+        allow read: if signedIn() && request.auth.uid in grupo().members;
+        allow write: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && grupo().owner == request.auth.uid;
+      }
+    }
+  }
+}

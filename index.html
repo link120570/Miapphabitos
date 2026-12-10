@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis retos</title>
+<meta name="theme-color" content="#316b40">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tranquilo y animoso, como un diario de hábitos
+   IDEA: libreta de hábitos: saludo del día, semana en círculos que se rellenan
+   PICTURE: tarjeta verde de hoy + tarjetas de reto con la semana en círculos; recuadros de colores con totales
+   COLOUR+TYPE: verde bosque dominante sobre fondo salvia claro; azul, naranja y morado en los recuadros; Quicksand + Inter
+   LAYOUT: fecha y saludo, tarjeta verde, retos, "En total"; detalle = calendario semanal */
+:root{color-scheme:light dark;--bg:light-dark(#edf1ea,#0f1511);--ink:light-dark(#1b2a1f,#eef3ee);--mute:light-dark(#5d6b60,#a2b0a5);--blue:light-dark(#2f6b40,#7cc792);--soft:light-dark(#e2e9df,#1e2a21);--red:light-dark(#c4542f,#ff8a63);--rsoft:light-dark(#f8e7df,#3a231a);--line:light-dark(#dde4da,#28332b);--card:light-dark(#f8faf6,#172019);--t1:#2b5f8e;--t2:#b0642f;--t3:#6a4a8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Quicksand,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:30px 0 6px}
+.top .date{font-weight:600;color:var(--mute);font-size:15px}
+.top h1{font-size:clamp(34px,8vw,48px);font-weight:700;margin-top:6px}
+.hero{background:#316b40;color:#fff;border-radius:28px;padding:26px 22px;margin:20px 0 6px;text-align:center}
+.hero svg{width:58px;height:58px;opacity:.75}
+.hero h2{font-size:clamp(24px,6vw,30px);font-weight:700;margin:10px 0 4px}
+.hero p{margin:0 0 18px;opacity:.85;font-size:15px}
+.hero .btn{width:100%;border-radius:99px;min-height:52px}
+.btn{padding:0 18px;font-weight:600;white-space:nowrap}
+.btn.w{background:#fff;color:#316b40}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.me{width:46px;height:46px;border-radius:50%;background:#316b40;color:#fff;font:700 18px Quicksand,sans-serif;flex:none}
+.hero .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hero .btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);border-radius:99px;min-height:52px}
+.login input{width:100%;font-size:16px;padding:12px 14px;border:0;border-radius:14px;margin-bottom:10px;min-height:48px;background:#fff;color:#1b2a1f}
+.login .or{opacity:.8;font-size:14px;margin:14px 0}
+.login .err{background:#fff3ef;color:#a23b1c;border-radius:12px;padding:10px;font-size:14px;margin-bottom:10px}
+.login .lnk{background:none;color:#fff;text-decoration:underline;font-size:14px;min-height:40px}
+.code{font:700 40px/1 Quicksand,sans-serif;letter-spacing:.12em;text-align:center;background:var(--soft);color:var(--blue);border-radius:16px;padding:18px;margin:6px 0 12px}
+.sec{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--mute);margin:26px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border-radius:20px;padding:16px 14px;color:#fff}
+.tile b{display:block;font:700 clamp(26px,7vw,36px)/1.1 Quicksand,sans-serif;margin-top:10px}
+.tile span{font-size:14px;opacity:.9}
+.tile svg{width:28px;height:28px;opacity:.9}
+.btn.b{background:var(--blue);color:#fff}
+.btn.g{background:var(--soft);color:var(--blue)}
+.btn.r{background:var(--rsoft);color:var(--red)}
+</style>
+<header class="top"><div class="wrap hrow">
+  <div><div class="date" id="date"></div><h1 id="greet">Mis retos</h1></div>
+  <button class="me" id="meBtn" aria-label="Tu cuenta" hidden></button>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.note{font-size:13px;color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:14px}
+.ch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ch h2{font-size:23px;font-weight:700}
+.meta{color:var(--mute);font-size:14px;margin-top:4px}
+.chip{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--blue)}
+.chip.bad{background:var(--rsoft);color:var(--red)}
+.chip.ok{background:var(--blue);color:#fff}
+.bar{height:10px;border-radius:99px;background:var(--soft);margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.nums{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.nums b{color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}
+.today{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.today span{font-size:14px;color:var(--mute);margin-right:auto}
+.on{box-shadow:inset 0 0 0 2px currentColor}
+.empty{text-align:center;padding:40px 10px}
+.empty h2{font-size:28px;margin-bottom:8px}
+.empty p{color:var(--mute);margin:0 0 18px}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style>
+
+<style>
+.st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute)}
+.s{width:100%;aspect-ratio:1;max-width:52px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;border:3px solid var(--line);color:var(--mute);background:transparent;min-height:0;padding:0;font-variant-numeric:tabular-nums}
+.s.y{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;font-size:18px}
+.s.n{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:18px}
+.s.mk{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;font-size:18px;box-shadow:0 0 0 3px var(--soft)}
+.s.free{border-style:dashed;opacity:.6}
+.s.out{border:0;opacity:.25}
+.s.fut{opacity:.55}
+.s.td{color:var(--ink);font-weight:800}
+.s.tap{cursor:pointer}
+.s:disabled{cursor:default}
+</style>
+<main><div class="wrap" id="app"></div></main>
+
+<style>
+.back{padding:0 4px;color:var(--blue);font-weight:600}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:6px 0 4px}
+.dh h2{font-size:clamp(30px,6vw,42px);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 clamp(24px,5vw,32px)/1 Quicksand,sans-serif;color:var(--blue)}
+.stat.r b{color:var(--red)}
+.stat span{font-size:13px;color:var(--mute)}
+.rules{margin:0 0 16px;padding-left:20px;color:var(--mute);font-size:15px}
+.alert{background:var(--rsoft);color:var(--red);border-radius:14px;padding:12px 14px;font-weight:500;margin-bottom:14px}
+.alert.w{background:var(--soft);color:var(--blue)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 44px;gap:6px 6px;align-items:center}
+.cal .hd{text-align:center;font-size:12px;font-weight:600;color:var(--mute)}
+.cal .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal .dn{font-size:11px;color:var(--mute);white-space:nowrap}
+.cal .dn.m{color:var(--blue);font-weight:600}
+.wk{font-size:12px;font-weight:700;text-align:center;border-radius:8px;padding:4px 0}
+.wk.ok{color:var(--blue)}.wk.bad{color:var(--red)}.wk.warn{color:var(--red);opacity:.75}.wk.fut{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin:16px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sub{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
+.mems{display:flex;flex-direction:column}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.mem .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem .mr{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.dots{grid-column:1/-1;display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.dots i.y{background:var(--blue);border-color:var(--blue)}.dots i.n{background:var(--red);border-color:var(--red)}
+@media(max-width:420px){.mem{grid-template-columns:minmax(0,1fr) auto auto}.mem .chip{grid-column:1/-1;justify-self:start}}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,12,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.open{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(4vw,18px) 28px}
+@media(min-width:600px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{font-size:26px;margin-bottom:14px}
+.f{margin-bottom:14px}
+.f>label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.f input[type=text],.f input[type=date],.f select,.f input[type=number]{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:46px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;background:var(--soft);color:var(--blue);font-weight:600;padding:0 10px;font-size:14px}
+.seg button.sel{background:var(--blue);color:#fff}
+.dpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dpick button{background:var(--soft);color:var(--blue);font-weight:700}
+.dpick button.sel{background:var(--blue);color:#fff}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:10px;cursor:pointer}
+.ck input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--blue);flex:none}
+.ck small{display:block;color:var(--mute);font-size:13px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+</style>
+<div class="ov" id="ov"><form class="sheet" id="frm" novalidate></form></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBT3wAHWQuWAQKgkVskD_BQjNHazOJd-JM",
+  authDomain: "mi-app-retos.firebaseapp.com",
+  projectId: "mi-app-retos",
+  storageBucket: "mi-app-retos.firebasestorage.app",
+  messagingSenderId: "739579623000",
+  appId: "1:739579623000:web:fa1f4ed708779191be3c2d"
+};
+/* =================================================================== */
+{
+const DN=['L','M','M','J','V','S','D'];
+const DL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dow=d=>(d.getDay()+6)%7;
+const today=()=>parse(ymd(new Date()));
+const fmt=d=>d.getDate()+' '+MES[d.getMonth()];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const endOf=c=>{const s=parse(c.start);return add(new Date(s.getFullYear(),s.getMonth()+ +c.months,s.getDate()),-1)};
+const mon=d=>add(d,-dow(d));
+const plain=o=>JSON.parse(JSON.stringify(o));
+
+const app=document.getElementById('app'),ov=document.getElementById('ov'),frm=document.getElementById('frm'),meBtn=document.getElementById('meBtn');
+let fb=null,auth=null,db=null,me=null,myName='';
+let ch=[],gr=[],mk={},view=null,editing=null,delAsk=false,leaveAsk=null,note='',loginErr='',signup=false,F=null,sheet='',joinG=null;
+const subs={};let unsubs=[];
+const timers={};
+
+/* ---------- Reglas ---------- */
+function evalC(c){
+  const s=parse(c.start),e=endOf(c),t=today(),m=c.marks||{};
+  let done=0,total=0,miss=0,fail=null,warn=null,prevMiss=false;const weeks={};
+  for(let d=new Date(s);d<=e;d=add(d,1)){
+    const k=ymd(d),wd=dow(d),wk=ymd(mon(d)),sch=c.days.includes(wd),v=m[k];
+    const W=weeks[wk]||(weeks[wk]={miss:0,mk:0,end:k});W.end=k;
+    if(wd===0)prevMiss=false;
+    if(sch){total++;
+      if(v==='y'){done++;prevMiss=false}
+      else if(v==='n'){miss++;W.miss++;if(c.noConsec&&prevMiss&&!fail)fail={k,why:'Faltaste dos días seguidos'};prevMiss=true}
+      else prevMiss=false;
+    }else if(c.makeup&&v==='y'){W.mk++;done++}
+    if(wd===6||+d===+e){
+      const net=Math.max(0,W.miss-W.mk),closed=parse(W.end)<t;
+      W.net=net;
+      if(net>c.maxWeek){
+        if(closed||!c.makeup){W.st='bad';if(!fail)fail={k,why:c.maxWeek?`Más de ${c.maxWeek} falta${c.maxWeek>1?'s':''} en la semana`:'Fallaste un día'}}
+        else{W.st='warn';warn=`Esta semana llevas ${W.miss} falta${W.miss>1?'s':''}. Repón ${net-c.maxWeek} en tu día libre para salvarla.`}
+      }else W.st=parse(wk)>t?'fut':(parse(W.end)<t?'ok':'cur');
+    }
+  }
+  let streak=0;
+  for(let d=t>e?new Date(e):new Date(t);d>=s;d=add(d,-1)){
+    if(!c.days.includes(dow(d)))continue;const v=m[ymd(d)];
+    if(v==='y')streak++;else if(!v&&+d===+t)continue;else break;
+  }
+  return{s,e,t,done,total,miss,fail,warn,weeks,streak,pct:total?Math.round(done/total*100):0};
+}
+function status(c,r){
+  if(r.t<r.s)return['Empieza '+fmt(r.s),''];
+  if(r.fail)return['Regla rota','bad'];
+  if(r.t>r.e)return['¡Completado!','ok'];
+  if(r.warn)return['Repón falta','bad'];
+  return['Vas bien',''];
+}
+function rulesText(c){
+  const d=c.days.slice().sort();let dias;
+  if(d.length===7)dias='Todos los días';
+  else if(d.join()==='0,1,2,3,4')dias='Lunes a viernes';
+  else dias=d.map(i=>DL[i]).join(', ');
+  const out=[dias+' · '+c.months+(c.months>1?' meses':' mes')];
+  out.push(c.maxWeek?`Máximo ${c.maxWeek} falta${c.maxWeek>1?'s':''} por semana`:'Ninguna falta permitida');
+  if(c.noConsec)out.push('No faltar dos días seguidos');
+  if(c.makeup&&d.length<7)out.push('Una falta se puede reponer en un día libre de la misma semana');
+  return out;
+}
+
+/* ---------- Datos ---------- */
+function allC(){return ch.concat(gr.map(g=>Object.assign({},g,{group:true,marks:((mk[g.id]||{})[me]||{}).marks||{}})))}
+const find=id=>allC().find(x=>x.id===id);
+function savePersonal(c){clearTimeout(timers[c.id]);timers[c.id]=setTimeout(()=>{db.collection('users').doc(me).collection('retos').doc(c.id).set(plain(c)).catch(err)},400)}
+function saveMyMarks(gid,marks){
+  mk[gid]=mk[gid]||{};mk[gid][me]={marks,name:myName};
+  clearTimeout(timers[gid]);timers[gid]=setTimeout(()=>{db.collection('grupos').doc(gid).collection('marcas').doc(me).set({marks,name:myName}).catch(err)},400);
+}
+function err(e){console.error(e);note=`<p class="note">No se pudo guardar: ${esc(e&&e.code||e)}. Revisa tu conexión.</p>`;render()}
+function setMark(id,k,v){
+  const c=find(id);if(!c)return;
+  const m=Object.assign({},c.marks);if(v)m[k]=v;else delete m[k];
+  if(c.group)saveMyMarks(id,m);
+  else{const p=ch.find(x=>x.id===id);p.marks=m;savePersonal(p)}
+  render();
+}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+const inviteLink=g=>location.origin+location.pathname+'?unirse='+g.id;
+
+/* ---------- Pintar ---------- */
+function stamp(c,d,r){
+  const k=ymd(d),wd=dow(d),inR=d>=r.s&&d<=r.e,sch=c.days.includes(wd),v=(c.marks||{})[k];
+  let cls='s',txt=inR?d.getDate():'';
+  if(!inR)cls+=' out';
+  else if(!sch&&!c.makeup)cls+=' free';
+  else{
+    if(v==='y'){cls+=sch?' y':' mk';txt=sch?'✓':'+'}
+    else if(v==='n'){cls+=' n';txt='✗'}
+    else if(!sch)cls+=' free';
+    if(d>r.t)cls+=' fut';
+  }
+  if(+d===+r.t)cls+=' td';
+  const can=inR&&(sch||c.makeup)&&d<=r.t;
+  return `<button class="${cls}${can?' tap':''}" ${can?`data-act="tog" data-id="${esc(c.id)}" data-k="${k}"`:'disabled tabindex="-1"'} aria-label="${DL[wd]} ${fmt(d)}${v==='y'?' cumplido':v==='n'?' falta':''}">${txt}</button>`;
+}
+function membersHTML(c,full){
+  const ids=(c.members||[]);const M=mk[c.id]||{};
+  if(!ids.length)return '';
+  const w0=mon(today());
+  return '<div class="mems">'+ids.map(u=>{
+    const x=Object.assign({},c,{marks:(M[u]||{}).marks||{}}),r=evalC(x),[st,sc]=status(x,r);
+    const nm=u===me?'Tú':((M[u]||{}).name||'Amigo');
+    return [r,`<div class="mem"><span class="nm">${esc(nm)}</span><span class="mr">🔥 ${r.streak}</span><span class="mr">${r.done}/${r.total}</span><span class="chip ${sc}">${st}</span>${full?`<div class="dots">${[0,1,2,3,4,5,6].map(i=>{const v=x.marks[ymd(add(w0,i))];return `<i class="${v==='y'?'y':v==='n'?'n':''}" title="${DL[i]}"></i>`}).join('')}</div>`:''}</div>`];
+  }).sort((a,b)=>b[0].done-a[0].done||b[0].streak-a[0].streak).map(z=>z[1]).join('')+'</div>';
+}
+function cardHTML(c){
+  const r=evalC(c),[st,sc]=status(c,r),t=r.t;
+  const ref=t<r.s?r.s:t>r.e?r.e:t,w0=mon(ref);
+  const strip=[0,1,2,3,4,5,6].map(i=>`<div class="st">${stamp(c,add(w0,i),r)}<span>${DN[i]}</span></div>`).join('');
+  let todayRow='';
+  if(t>=r.s&&t<=r.e){
+    const sch=c.days.includes(dow(t)),v=(c.marks||{})[ymd(t)];
+    if(sch||c.makeup){
+      todayRow=`<div class="today"><span>Hoy, ${DL[dow(t)]}${sch?'':' (día libre)'}</span>
+      <button class="btn b ${v==='y'?'on':''}" data-act="set" data-id="${esc(c.id)}" data-v="y">✓ ${sch?'Cumplí':'Repuse'}</button>
+      ${sch?`<button class="btn r ${v==='n'?'on':''}" data-act="set" data-id="${esc(c.id)}" data-v="n">✗ Fallé</button>`:''}</div>`;
+    }else todayRow=`<div class="today"><span>Hoy es día libre 😌</span></div>`;
+  }
+  return `<article class="card">
+    <div class="ch"><div><h2>${esc(c.name)}</h2><div class="meta">${c.group?`👥 ${(c.members||[]).length} · `:''}${esc(rulesText(c)[0])} · hasta ${fmt(r.e)}</div></div><span class="chip ${sc}">${st}</span></div>
+    <div class="bar"><i style="width:${r.pct}%"></i></div>
+    <div class="nums"><span><b>${r.done}</b> de ${r.total} días</span><span>🔥 ${r.streak} · ${r.miss} falta${r.miss===1?'':'s'}</span></div>
+    <div class="strip">${strip}</div>
+    ${todayRow}
+    ${c.group?'<div class="sub">Cómo van</div>'+membersHTML(c):''}
+    <div class="acts" style="margin-top:12px"><button class="btn g" data-act="open" data-id="${esc(c.id)}">Ver calendario</button>${c.group?`<button class="btn g" data-act="invite" data-id="${esc(c.id)}">Invitar</button>`:''}</div>
+  </article>`;
+}
+function detailHTML(c){
+  const r=evalC(c);
+  let rows=DN.map(x=>`<div class="hd">${x}</div>`).join('')+'<div class="hd">Sem</div>';
+  for(let w=mon(r.s);w<=r.e;w=add(w,7)){
+    for(let i=0;i<7;i++){const d=add(w,i),first=d.getDate()===1||+d===+r.s;
+      rows+=`<div class="cell">${stamp(c,d,r)}<span class="dn m">${first?MES[d.getMonth()]:'&nbsp;'}</span></div>`}
+    const W=r.weeks[ymd(w)]||{},st=W.st||'fut';
+    rows+=`<div class="wk ${st}">${{ok:'✓',bad:'✗',warn:'!',cur:'·',fut:''}[st]}</div>`;
+  }
+  const al=r.fail?`<div class="alert">${esc(r.fail.why)} (${fmt(parse(r.fail.k))}). Puedes seguir marcando para no perder el hábito.</div>`:r.warn?`<div class="alert w">${esc(r.warn)}</div>`:'';
+  const own=!c.group||c.owner===me;
+  return `<button class="back" data-act="home">‹ Inicio</button>
+  <div class="dh"><h2>${esc(c.name)}</h2><span class="chip ${status(c,r)[1]}">${status(c,r)[0]}</span></div>
+  <div class="meta">${fmt(r.s)} – ${fmt(r.e)} ${r.e.getFullYear()}</div>
+  <div class="stats"><div class="stat"><b>${r.done}/${r.total}</b><span>días cumplidos</span></div><div class="stat"><b>${r.pct}%</b><span>del reto</span></div><div class="stat r"><b>${r.miss}</b><span>faltas</span></div></div>
+  ${al}
+  <ul class="rules">${rulesText(c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${c.group?'<div class="sec">CÓMO VAN TODOS · ESTA SEMANA</div>'+membersHTML(c,true)+'<div class="sec">MI CALENDARIO</div>':''}
+  <div class="cal">${rows}</div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Cumplido</span><span><i style="background:var(--red)"></i>Falta</span>${c.makeup?'<span><i style="background:var(--blue);box-shadow:0 0 0 3px var(--soft)"></i>Reposición (+)</span>':''}<span>Toca un día para cambiarlo</span></div>
+  <div class="acts">${own?`<button class="btn g" data-act="edit" data-id="${esc(c.id)}">Editar reglas</button>`:''}${c.group?`<button class="btn g" data-act="invite" data-id="${esc(c.id)}">Invitar amigos</button>`:''}${c.group&&!own?`<button class="btn r" data-act="leave" data-id="${esc(c.id)}">${leaveAsk===c.id?'¿Seguro? Toca otra vez':'Salir del reto'}</button>`:''}</div>`;
+}
+const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>';
+
+function loginHTML(){
+  return `<section class="hero login">${ico}<h2>Mis retos</h2><p>Ponte metas por mes y cúmplelas con tus amigos</p>
+  ${loginErr?`<div class="err">${esc(loginErr)}</div>`:''}
+  <button class="btn w" data-act="google">Entrar con Google</button>
+  <div class="or">o con tu correo</div>
+  <form id="lf" novalidate>
+    ${signup?'<input id="ln" type="text" placeholder="Tu nombre" autocomplete="name" maxlength="40">':''}
+    <input id="le" type="email" placeholder="Correo" autocomplete="email">
+    <input id="lp" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="${signup?'new-password':'current-password'}">
+    <button class="btn w" type="submit">${signup?'Crear cuenta':'Entrar'}</button>
+  </form>
+  <button class="lnk" data-act="swap">${signup?'Ya tengo cuenta':'¿No tienes cuenta? Créala aquí'}</button></section>`;
+}
+function render(){
+  greet();
+  if(!fb){app.innerHTML=`<section class="hero">${ico}<h2>Falta conectar Firebase</h2><p>Pega la configuración de tu proyecto en FIREBASE_CONFIG (al inicio del script). Las instrucciones vienen en LEEME.md.</p></section>`;return}
+  if(!me){meBtn.hidden=true;app.innerHTML=loginHTML();return}
+  meBtn.hidden=false;meBtn.textContent=(myName||'?').trim().charAt(0).toUpperCase()||'?';
+  const c=view&&find(view);if(view&&!c)view=null;
+  document.querySelector('.top').style.display=c?'none':'';
+  if(c){app.innerHTML=note+detailHTML(c);return}
+  const all=allC(),t=today();
+  if(!all.length){app.innerHTML=`${note}<section class="hero">${ico}<h2>Crea tu primer reto</h2><p>Elige una plantilla y ajústala a tu gusto</p>
+    <button class="btn w" data-act="new" data-p="gym">🏋️ Gym 2 meses (L–V)</button>
+    <button class="btn w" style="margin-top:10px" data-act="new" data-p="daily">🥤 Sin refresco 1 mes</button>
+    <div class="row2" style="margin-top:10px"><button class="btn o" data-act="new" data-p="custom">A mi manera</button><button class="btn o" data-act="code">Tengo un código</button></div></section>`;return}
+  const rs=all.map(x=>[x,evalC(x)]);
+  const due=rs.filter(([x,r])=>t>=r.s&&t<=r.e&&x.days.includes(dow(t)));
+  const marked=due.filter(([x])=>(x.marks||{})[ymd(t)]).length;
+  const sum=f=>rs.reduce((a,[,r])=>a+f(r),0);
+  const hero=`<section class="hero">${ico}<h2>${due.length?(marked===due.length?'¡Hoy ya marcaste todo!':`Hoy: ${marked} de ${due.length} marcados`):'Hoy no te toca ningún reto'}</h2><p>${rs.length} reto${rs.length===1?'':'s'} activos</p>
+    <div class="row2"><button class="btn w" data-act="new">+ Nuevo reto</button><button class="btn o" data-act="code">Unirme con código</button></div></section>`;
+  const tile=(bg,svg,n,l)=>`<div class="tile" style="background:${bg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><b>${n}</b><span>${l}</span></div>`;
+  const tiles=`<div class="sec">EN TOTAL</div><div class="tiles">
+    ${tile('var(--t1)','<path d="M5 12l5 5 9-10"/>',sum(r=>r.done),'días cumplidos')}
+    ${tile('var(--t2)','<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 2 3 4"/>',Math.max(0,...rs.map(([,r])=>r.streak)),'mejor racha')}
+    ${tile('var(--t3)','<path d="M6 6l12 12M18 6L6 18"/>',sum(r=>r.miss),'faltas')}</div>`;
+  const by=(a,b)=>(a.created||0)-(b.created||0);
+  app.innerHTML=note+hero
+   +(ch.length?'<div class="sec">MIS RETOS</div>'+ch.slice().sort(by).map(cardHTML).join(''):'')
+   +(gr.length?'<div class="sec">CON AMIGOS</div>'+allC().filter(x=>x.group).sort(by).map(cardHTML).join(''):'')
+   +tiles;
+}
+function greet(){
+  const n=new Date(),h=n.getHours(),D=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('date').textContent=`${D[n.getDay()]}, ${n.getDate()} de ${M[n.getMonth()]}`;
+  document.getElementById('greet').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+(me&&myName?', '+myName.split(' ')[0]:'');
+}
+
+/* ---------- Hojas (formularios) ---------- */
+const PRE={
+  gym:{name:'Ir al gym',months:2,days:[0,1,2,3,4],maxWeek:1,makeup:true,noConsec:true},
+  daily:{name:'No tomar refresco',months:1,days:[0,1,2,3,4,5,6],maxWeek:0,makeup:false,noConsec:false},
+  custom:{name:'',months:1,days:[0,1,2,3,4],maxWeek:1,makeup:false,noConsec:false}
+};
+function open_(){ov.classList.add('open')}
+function close_(){ov.classList.remove('open');sheet=''}
+function openForm(c,p){
+  sheet='reto';editing=c?c.id:null;delAsk=false;
+  F=c?plain(c):Object.assign({start:ymd(today()),tpl:p||'gym',group:false},plain(PRE[p||'gym']));
+  drawForm();open_();
+}
+function drawForm(){
+  frm.innerHTML=`<h3>${editing?'Editar reto':'Nuevo reto'}</h3>
+  ${editing?'':`<div class="f"><span class="lbl">Plantilla</span><div class="seg">${[['gym','Gimnasio L–V'],['daily','Diario'],['custom','A mi manera']].map(([k,l])=>`<button type="button" data-tpl="${k}" class="${F.tpl===k?'sel':''}">${l}</button>`).join('')}</div></div>`}
+  <div class="f"><label for="fn">Nombre del reto</label><input type="text" id="fn" value="${esc(F.name)}" placeholder="Ej. Caminar 30 min" maxlength="60"></div>
+  <div class="two"><div class="f"><label for="fs">Empieza</label><input type="date" id="fs" value="${F.start}"></div>
+  <div class="f"><label for="fm">Duración</label><select id="fm">${[1,2,3,4,5,6,12].map(n=>`<option value="${n}" ${+F.months===n?'selected':''}>${n} ${n>1?'meses':'mes'}</option>`).join('')}</select></div></div>
+  <div class="f"><span class="lbl">Días que cuentan</span><div class="dpick">${DN.map((d,i)=>`<button type="button" data-day="${i}" class="${F.days.includes(i)?'sel':''}" aria-pressed="${F.days.includes(i)}" aria-label="${DL[i]}">${d}</button>`).join('')}</div></div>
+  <div class="f"><label for="fw">Faltas permitidas por semana</label><input type="number" id="fw" min="0" max="6" inputmode="numeric" value="${F.maxWeek}"><div class="hint">0 = no se vale fallar ningún día.</div></div>
+  <label class="ck"><input type="checkbox" id="fc" ${F.noConsec?'checked':''}><span>No faltar dos días seguidos<small>Dos faltas consecutivas rompen el reto.</small></span></label>
+  <label class="ck"><input type="checkbox" id="fk" ${F.makeup?'checked':''} ${F.days.length===7?'disabled':''}><span>Reponer faltas en días libres<small>Ej. si faltas el martes, lo repones el sábado o domingo de esa semana.</small></span></label>
+  ${editing?'':`<label class="ck"><input type="checkbox" id="fg" ${F.group?'checked':''}><span>👥 Reto con amigos<small>Te da un código para invitarlos; todos ven las rachas de todos.</small></span></label>`}
+  <div class="acts"><button class="btn b" type="submit" style="flex:1">Guardar</button><button class="btn g" type="button" data-act="close">Cancelar</button></div>
+  ${editing?`<div class="acts"><button class="btn r" type="button" data-act="del">${delAsk?'¿Seguro? Toca otra vez para borrar':'Borrar reto'}</button></div>`:''}`;
+}
+function readForm(){
+  F.name=frm.querySelector('#fn').value;F.start=frm.querySelector('#fs').value||F.start;
+  F.months=+frm.querySelector('#fm').value;F.maxWeek=Math.max(0,Math.min(6,parseInt(frm.querySelector('#fw').value)||0));
+  F.noConsec=frm.querySelector('#fc').checked;F.makeup=frm.querySelector('#fk').checked&&F.days.length<7;
+  const fg=frm.querySelector('#fg');if(fg)F.group=fg.checked;
+}
+function inviteSheet(g){
+  sheet='invite';const link=inviteLink(g);
+  const msg=`¡Únete a mi reto "${g.name}" en Mis retos! 💪\nEntra aquí: ${link}\nO usa el código: ${g.id}`;
+  frm.innerHTML=`<h3>Invita a tus amigos</h3><p class="meta">Mándales el enlace o el código. Entran con Google o su correo y tocan "Unirme".</p>
+  <div class="code">${esc(g.id)}</div>
+  <div class="acts"><a class="btn b" style="display:grid;place-items:center;text-decoration:none;flex:1" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  <button class="btn g" type="button" data-act="copy" data-t="${esc(msg)}">Copiar</button></div>
+  <div class="acts"><button class="btn g" type="button" data-act="close" style="flex:1">Listo</button></div>`;
+  open_();
+}
+function codeSheet(prefill,msg){
+  sheet='code';joinG=null;
+  frm.innerHTML=`<h3>Unirme a un reto</h3>
+  <div class="f"><label for="jc">Código del reto</label><input type="text" id="jc" value="${esc(prefill||'')}" maxlength="6" autocapitalize="characters" placeholder="Ej. K7P2QX" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"></div>
+  <div id="jinfo">${msg?`<p class="meta">${esc(msg)}</p>`:''}</div>
+  <div class="acts"><button class="btn b" type="submit" style="flex:1">Buscar reto</button><button class="btn g" type="button" data-act="close">Cancelar</button></div>`;
+  open_();
+}
+async function lookup(code){
+  code=(code||'').trim().toUpperCase();
+  const info=frm.querySelector('#jinfo');
+  if(code.length!==6){info.innerHTML='<p class="meta">El código tiene 6 letras y números.</p>';return}
+  info.innerHTML='<p class="meta">Buscando…</p>';
+  try{
+    const s=await db.collection('grupos').doc(code).get();
+    if(!s.exists){info.innerHTML='<p class="meta">No encontré ese código. Revísalo con quien te invitó.</p>';return}
+    const g=s.data();joinG=g;
+    if((g.members||[]).includes(me)){close_();view=g.id;render();return}
+    sheet='join';
+    info.innerHTML=`<div class="card" style="margin:6px 0 0"><h2 style="font-size:22px">${esc(g.name)}</h2><div class="meta">👥 ${(g.members||[]).length} participante${(g.members||[]).length===1?'':'s'}</div><ul class="rules" style="margin:10px 0 0">${rulesText(g).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    frm.querySelector('[type=submit]').textContent='Unirme al reto';
+  }catch(e){info.innerHTML=`<p class="meta">No se pudo buscar (${esc(e.code||e.message)}).</p>`}
+}
+async function join(){
+  const g=joinG;if(!g)return;
+  try{
+    await db.collection('grupos').doc(g.id).update({members:firebase.firestore.FieldValue.arrayUnion(me)});
+    await db.collection('grupos').doc(g.id).collection('marcas').doc(me).set({marks:{},name:myName});
+    close_();view=g.id;render();
+  }catch(e){frm.querySelector('#jinfo').insertAdjacentHTML('beforeend',`<p class="meta">No se pudo unir (${esc(e.code||e.message)}).</p>`)}
+}
+function accountSheet(){
+  sheet='acct';
+  frm.innerHTML=`<h3>Tu cuenta</h3>
+  <div class="f"><label for="an">Tu nombre (lo ven tus amigos)</label><input type="text" id="an" value="${esc(myName)}" maxlength="40"></div>
+  <p class="meta">${esc((auth.currentUser||{}).email||'')}</p>
+  <div class="acts"><button class="btn b" type="submit" style="flex:1">Guardar</button><button class="btn g" type="button" data-act="close">Cancelar</button></div>
+  <div class="acts"><button class="btn r" type="button" data-act="logout">Cerrar sesión</button></div>`;
+  open_();
+}
+
+frm.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+  if(b.dataset.tpl){readForm();const k=b.dataset.tpl;F=Object.assign({start:F.start,tpl:k,group:F.group},plain(PRE[k]));drawForm()}
+  else if(b.dataset.day!=null){readForm();const i=+b.dataset.day;F.days=F.days.includes(i)?F.days.filter(x=>x!==i):F.days.concat(i).sort();drawForm()}
+  else if(a==='close')close_();
+  else if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.t).then(()=>{b.textContent='¡Copiado!'}).catch(()=>{})}
+  else if(a==='logout'){close_();auth.signOut()}
+  else if(a==='del'){
+    if(!delAsk){delAsk=true;readForm();drawForm();return}
+    const g=gr.find(x=>x.id===editing);
+    if(g){const ref=db.collection('grupos').doc(g.id);ref.collection('marcas').get().then(s=>Promise.all(s.docs.map(d=>d.ref.delete()))).then(()=>ref.delete()).catch(err)}
+    else{ch=ch.filter(x=>x.id!==editing);db.collection('users').doc(me).collection('retos').doc(editing).delete().catch(err)}
+    close_();view=null;render();
+  }
+});
+frm.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(sheet==='code')return lookup(frm.querySelector('#jc').value);
+  if(sheet==='join')return join();
+  if(sheet==='acct'){const n=frm.querySelector('#an').value.trim().slice(0,40);if(n){myName=n;auth.currentUser.updateProfile({displayName:n}).catch(()=>{});db.collection('users').doc(me).set({name:n},{merge:true}).catch(()=>{});
+    for(const g of gr){const m=((mk[g.id]||{})[me]||{}).marks||{};saveMyMarks(g.id,m)}}close_();render();return}
+  readForm();
+  if(!F.name.trim()){frm.querySelector('#fn').focus();return}
+  if(!F.days.length)return;
+  const base={name:F.name.trim().slice(0,60),start:F.start,months:F.months,days:F.days.slice().sort(),maxWeek:F.maxWeek,makeup:F.makeup,noConsec:F.noConsec};
+  const eg=editing&&gr.find(x=>x.id===editing);
+  if(eg){db.collection('grupos').doc(eg.id).update(base).catch(err);Object.assign(eg,base);close_();render();return}
+  if(!editing&&F.group){
+    const g=Object.assign({id:newCode(),created:Date.now(),owner:me,members:[me]},base);
+    const ref=db.collection('grupos').doc(g.id);
+    ref.set(g).then(()=>ref.collection('marcas').doc(me).set({marks:{},name:myName})).then(()=>inviteSheet(g)).catch(err);
+    close_();return;
+  }
+  let c;
+  if(editing){c=ch.find(x=>x.id===editing);Object.assign(c,base)}
+  else{c=Object.assign({id:'r'+Date.now().toString(36),created:Date.now(),marks:{}},base);ch.push(c)}
+  savePersonal(c);close_();render();
+});
+ov.addEventListener('click',e=>{if(e.target===ov)close_()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
+meBtn.addEventListener('click',accountSheet);
+
+app.addEventListener('submit',async e=>{
+  if(e.target.id!=='lf')return;e.preventDefault();
+  const em=app.querySelector('#le').value.trim(),pw=app.querySelector('#lp').value,nm=signup?app.querySelector('#ln').value.trim():'';
+  loginErr='';
+  try{
+    if(signup){if(!nm){loginErr='Escribe tu nombre.';return render()}
+      const r=await auth.createUserWithEmailAndPassword(em,pw);myName=nm;await r.user.updateProfile({displayName:nm});start(r.user)}
+    else await auth.signInWithEmailAndPassword(em,pw);
+  }catch(x){loginErr=authMsg(x);render()}
+});
+function authMsg(x){return({'auth/invalid-email':'Ese correo no es válido.','auth/missing-password':'Escribe tu contraseña.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca "Ya tengo cuenta".','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.','auth/user-not-found':'No hay cuenta con ese correo.','auth/popup-closed-by-user':'Cerraste la ventana de Google.','auth/unauthorized-domain':'Falta agregar este dominio en Firebase (Authentication › Settings › Dominios autorizados).','auth/network-request-failed':'Sin conexión a internet.'})[x.code]||('No se pudo entrar ('+(x.code||x.message)+').')}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='google'){const p=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(p).catch(x=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(x.code))auth.signInWithRedirect(p);else{loginErr=authMsg(x);render()}})}
+  else if(a==='swap'){signup=!signup;loginErr='';render()}
+  else if(a==='tog'){const c=find(id),k=b.dataset.k,cur=(c.marks||{})[k],sch=c.days.includes(dow(parse(k)));
+    setMark(id,k,sch?(cur==='y'?'n':cur==='n'?'':'y'):(cur==='y'?'':'y'))}
+  else if(a==='set'){const c=find(id),k=ymd(today());setMark(id,k,(c.marks||{})[k]===b.dataset.v?'':b.dataset.v)}
+  else if(a==='open'){view=id;leaveAsk=null;render();scrollTo(0,0)}
+  else if(a==='home'){view=null;render()}
+  else if(a==='edit')openForm(find(id));
+  else if(a==='new')openForm(null,b.dataset.p);
+  else if(a==='code')codeSheet();
+  else if(a==='invite')inviteSheet(find(id));
+  else if(a==='leave'){
+    if(leaveAsk!==id){leaveAsk=id;render();return}leaveAsk=null;
+    const ref=db.collection('grupos').doc(id);
+    ref.collection('marcas').doc(me).delete().then(()=>ref.update({members:firebase.firestore.FieldValue.arrayRemove(me)})).catch(err);
+    view=null;render();
+  }
+});
+
+/* ---------- Sesión y sincronización ---------- */
+function stop(){unsubs.forEach(f=>f());unsubs=[];for(const k in subs){subs[k]();delete subs[k]}ch=[];gr=[];mk={}}
+function start(u){
+  stop();me=u.uid;myName=myName||u.displayName||(u.email||'').split('@')[0]||'Yo';
+  db.collection('users').doc(me).set({name:myName},{merge:true}).catch(()=>{});
+  unsubs.push(db.collection('users').doc(me).collection('retos').onSnapshot(s=>{ch=s.docs.map(d=>d.data()).filter(x=>x&&x.id&&Array.isArray(x.days));if(!ov.classList.contains('open'))render()},err));
+  unsubs.push(db.collection('grupos').where('members','array-contains',me).onSnapshot(s=>{
+    gr=s.docs.map(d=>d.data()).filter(x=>x&&x.id&&Array.isArray(x.days));
+    const ids=new Set(gr.map(g=>g.id));
+    for(const k in subs)if(!ids.has(k)){subs[k]();delete subs[k];delete mk[k]}
+    for(const g of gr)if(!subs[g.id])subs[g.id]=db.collection('grupos').doc(g.id).collection('marcas').onSnapshot(ms=>{
+      const o={};ms.docs.forEach(d=>o[d.id]=d.data());if(timers[g.id]&&mk[g.id]&&mk[g.id][me])o[me]=mk[g.id][me];mk[g.id]=o;if(!ov.classList.contains('open'))render()},()=>{});
+    if(!ov.classList.contains('open'))render();
+  },err));
+  render();
+  const q=new URLSearchParams(location.search).get('unirse');
+  if(q){history.replaceState(null,'',location.pathname);codeSheet(q.toUpperCase());lookup(q)}
+}
+if(window.firebase&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey!=='PEGA_AQUI'){
+  fb=firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  auth.onAuthStateChanged(u=>{if(u)start(u);else{stop();me=null;myName='';view=null;render()}});
+}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
